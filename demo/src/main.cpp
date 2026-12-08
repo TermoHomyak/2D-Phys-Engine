@@ -45,7 +45,7 @@ int main() {
     InitWindow(kScreenW, kScreenH, "Termo Physics");
     SetTargetFPS(60);
 
-    physics::World world{core::Vec2{0.0f, 0.0f}};
+    physics::World world{ core::Vec2{0.0f, 0.0f} };
 
     std::vector<physics::BodyId> ids;
 
@@ -55,18 +55,35 @@ int main() {
     floorDesc.shape    = physics::Box{{5.0f, 0.2f}};
     ids.push_back(world.addBody(floorDesc));
 
-    for (int i = 0; i < 8; ++i) {
-        physics::BodyDesc desc{};
-        desc.position = {0.8f + float(i) * 1.0f, 8.0f};
-        desc.shape    = physics::Circle{1.2f};
-        if (i % 2 == 0){
-            desc.velocity = {0.0f, 2.0f};
-        } else {
-            desc.velocity = {0.0f, -2.0f};
-        }
 
-        ids.push_back(world.addBody(desc));
-    }
+    physics::BodyDesc ball1{};
+    ball1.position = {4.0f, 5.0f};
+    ball1.mass = 2.0f;
+    ball1.shape = physics::Circle{0.5f};
+    ball1.velocity = {2.0f, 0};
+    ids.push_back(world.addBody(ball1));
+
+    physics::BodyDesc ball2{};
+    ball2.position = {7.0f, 5.0f};
+    ball2.mass = 1.0f;
+    ball2.shape = physics::Circle{0.5f};
+    ball2.velocity = {-2.0f, 0};
+    ids.push_back(world.addBody(ball2));
+
+
+
+    // for (int i = 0; i < 8; ++i) {
+    //     physics::BodyDesc desc{};
+    //     desc.position = {0.8f + float(i) * 1.0f, 8.0f};
+    //     desc.shape    = physics::Circle{1.0f};
+    //     if (i % 2 == 0){
+    //         desc.velocity = {0.0f, 2.0f};
+    //     } else {
+    //         desc.velocity = {0.0f, -2.0f};
+    //     }
+
+    //     ids.push_back(world.addBody(desc));
+    // }
 
     float accumulator = 0.0f;
 

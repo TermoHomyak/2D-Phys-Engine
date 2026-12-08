@@ -2,6 +2,7 @@
 
 #include <utility>
 #include <vector>
+#include "physics/solver.hpp"
 
 namespace physics {
 
@@ -64,8 +65,13 @@ void World::step(float dt) {
         }
     }
 
+    for (auto& contact : impl_->contacts) {
+        solveVelocity(contact, bodies[contact.a.index], bodies[contact.b.index]);
+    }
+
 
     for (auto& body : impl_->bodies) integratePosition(body, dt);
+
 }
 
 std::optional<BodySnapshot> World::state(BodyId id) const {
