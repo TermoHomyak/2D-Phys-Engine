@@ -45,29 +45,34 @@ int main() {
     InitWindow(kScreenW, kScreenH, "Termo Physics");
     SetTargetFPS(60);
 
-    physics::World world{ core::Vec2{0.0f, 0.0f} };
+    physics::World world;
 
     std::vector<physics::BodyId> ids;
 
     physics::BodyDesc floorDesc{};
     floorDesc.position = {5.0f, -0.2f};
     floorDesc.mass     = 0.0f;                     // статическое тело
-    floorDesc.shape    = physics::Box{{5.0f, 0.2f}};
+    floorDesc.shape    = physics::Box{{10.0f, 0.2f}};
     ids.push_back(world.addBody(floorDesc));
 
+    physics::BodyDesc rightWall{};
+    rightWall.position = {15.0f, 0.0f};
+    rightWall.mass = 0.0f;
+    rightWall.shape = physics::Box{{0.2f, 15.0f}};
+    ids.push_back(world.addBody(rightWall));
 
     physics::BodyDesc ball1{};
     ball1.position = {4.0f, 5.0f};
     ball1.mass = 1.0f;
     ball1.shape = physics::Circle{0.5f};
-    ball1.velocity = {2.0f, 0};
+    ball1.velocity = {2.0f, 6.0f};
     ids.push_back(world.addBody(ball1));
 
     physics::BodyDesc ball2{};
-    ball2.position = {4.2f, 5.0f};
+    ball2.position = {7.0f, 5.0f};
     ball2.mass = 1.0f;
     ball2.shape = physics::Circle{0.5f};
-    ball2.velocity = {-2.0f, 0};
+    ball2.velocity = {0.0f, 5.0f};
     ids.push_back(world.addBody(ball2));
 
 

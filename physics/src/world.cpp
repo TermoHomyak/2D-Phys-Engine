@@ -58,7 +58,7 @@ void World::step(float dt) {
         for (std::size_t j = i + 1; j < bodies.size(); ++j) {
             if (bodies[i].isStatic() && bodies[j].isStatic()) continue;
 
-            if (auto contact = collideCircles(BodyId{static_cast<std::uint32_t>(i), impl_->generations[i]}, bodies[i],
+            if (auto contact = collide(BodyId{static_cast<std::uint32_t>(i), impl_->generations[i]}, bodies[i],
                                             BodyId{static_cast<std::uint32_t>(j), impl_->generations[j]}, bodies[j])) {
                 impl_->contacts.push_back(*contact);
             }
