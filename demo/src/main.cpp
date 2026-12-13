@@ -58,13 +58,13 @@ int main() {
 
     physics::BodyDesc ball1{};
     ball1.position = {4.0f, 5.0f};
-    ball1.mass = 2.0f;
+    ball1.mass = 1.0f;
     ball1.shape = physics::Circle{0.5f};
     ball1.velocity = {2.0f, 0};
     ids.push_back(world.addBody(ball1));
 
     physics::BodyDesc ball2{};
-    ball2.position = {7.0f, 5.0f};
+    ball2.position = {4.2f, 5.0f};
     ball2.mass = 1.0f;
     ball2.shape = physics::Circle{0.5f};
     ball2.velocity = {-2.0f, 0};

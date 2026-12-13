@@ -30,4 +30,19 @@ inline void solveVelocity(Contact& contact, RigidBody& a, RigidBody& b) noexcept
     b.velocity += impulse * b.invMass;
 }
 
+
+inline void correctPosition(Contact& contact, RigidBody& a, RigidBody& b) noexcept {
+    float contactDepth = contact.depth - core::Defaults::slop;
+    if (contactDepth <= 0.0f) return;
+
+    const float invSum = a.invMass + b.invMass;
+    if (invSum <= 0.0f) return;
+
+    const float dist = contactDepth * core::Defaults::positionPercent;
+
+    const core::Vec2 correction = contact.normal * (dist / invSum);
+
+    a.position -= correction * a.invMass;
+    b.position += correction * b.invMass;
+}
 } // namespace physics
