@@ -16,7 +16,7 @@ namespace physics{
         core::Vec2 position{};
         float      mass{1.0f};
         Shape      shape{Circle{}};
-        float      friction{0.4f};
+        std::optional<float> friction{};
         float      restitution{0.2f};
         core::Vec2 velocity{};
     };
@@ -44,10 +44,18 @@ namespace physics{
         [[nodiscard]] std::size_t  bodyCount() const noexcept;
         [[nodiscard]] std::span<const Contact> contacts() const noexcept;
 
+        template<core::PhysicsConfig Config>
+        [[nodiscard]] static World fromConfig(){
+            static_assert(Config::solverIters > 0);
+            static_assert(Config::defaultFriction >= 0.0f);
+
+            return World({0.0f, -Config::gravity}, Config::solverIters, Config::defaultFriction);
+        }
 
     private:
         struct Impl;
         std::unique_ptr<Impl> impl_;
+        World(core::Vec2 gravity, int iterations, float defaultFriction);
     };
 
 }

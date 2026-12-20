@@ -45,7 +45,7 @@ int main() {
     InitWindow(kScreenW, kScreenH, "Termo Physics");
     SetTargetFPS(60);
 
-    physics::World world;
+    auto world = physics::World::fromConfig<core::FastConfig>();
 
     std::vector<physics::BodyId> ids;
 

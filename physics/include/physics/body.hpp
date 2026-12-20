@@ -32,16 +32,31 @@ struct RigidBody {
 };
 
 template<class T>
-concept BodyLike = requires(T& body) {
-    { body.position }        -> std::convertible_to<core::Vec2&>;
-    { body.velocity }        -> std::convertible_to<core::Vec2&>;
-    { body.angle }           -> std::convertible_to<float>;
-    { body.angularVelocity } -> std::convertible_to<float>;
+concept HasMass = requires(T& body) {
     { body.invMass }         -> std::convertible_to<float>;
 };
 
+template<class T>
+concept HasPosition = requires(T& body) {
+    { body.position }       -> std::same_as<core::Vec2&>;
+};
 
-template<BodyLike B>
+template<class T>
+concept HasVelocity = requires(T& body) {
+    { body.velocity }       -> std::same_as<core::Vec2&>;
+};
+
+template<class T>
+concept BodyLike = requires(T& body) {
+    requires HasMass<T> && HasPosition<T> && HasVelocity<T>;
+    { body.angle }           -> std::same_as<float&>;
+    { body.angularVelocity } -> std::convertible_to<float>;
+};
+
+static_assert(BodyLike<RigidBody>);
+
+template<class B>
+    requires(HasMass<B> && HasVelocity<B>)
 void integrateVelocity(B& body, core::Vec2 gravity, float dt) noexcept {
     if (body.invMass == 0.0f) return;
     body.velocity += gravity * dt;

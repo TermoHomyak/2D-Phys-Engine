@@ -9,11 +9,13 @@ namespace physics {
 
 struct World::Impl {
     core::Vec2                 gravity{};
+    int                        solverIters;
+    float                      defaultFriction;
     std::vector<RigidBody>     bodies;
     std::vector<std::uint32_t> generations;
     std::vector<Contact> contacts;
 
-    explicit Impl(core::Vec2 g) : gravity{g} {
+    explicit Impl(core::Vec2 g, int iterations, float friction) : gravity{g}, solverIters{iterations}, defaultFriction{friction} {
         bodies.reserve(256);
         generations.reserve(256);
     }
@@ -23,7 +25,8 @@ struct World::Impl {
     }
 };
 
-World::World(core::Vec2 gravity) : impl_{std::make_unique<Impl>(gravity)} {}
+World::World(core::Vec2 gravity) : World(gravity, core::Defaults::solverIters, core::Defaults::defaultFriction) {}
+World::World(core::Vec2 gravity, int iterations, float defaultFriction) : impl_{std::make_unique<Impl>(gravity, iterations, defaultFriction)} {}
 
 World::~World() = default;
 
@@ -34,7 +37,7 @@ BodyId World::addBody(const BodyDesc& desc) {
     RigidBody body{};
     body.position    = desc.position;
     body.shape       = desc.shape;
-    body.friction    = desc.friction;
+    body.friction    = desc.friction.value_or(impl_ -> defaultFriction);
     body.restitution = desc.restitution;
     body.velocity    = desc.velocity;
 
@@ -74,7 +77,7 @@ void World::step(float dt) {
         prepareContact(contact, bodies[contact.a.index], bodies[contact.b.index]);
     }
 
-    for (int iter = 0; iter < core::Defaults::solverIters; ++iter) {
+    for (int iter = 0; iter < impl_->solverIters; ++iter) {
         for (auto& contact : impl_->contacts) {
             solveVelocity(contact, bodies[contact.a.index], bodies[contact.b.index]);
         }
