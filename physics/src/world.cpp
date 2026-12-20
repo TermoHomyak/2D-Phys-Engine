@@ -3,6 +3,7 @@
 #include <utility>
 #include <vector>
 #include "physics/solver.hpp"
+#include "core/config.hpp"
 
 namespace physics {
 
@@ -50,7 +51,10 @@ BodyId World::addBody(const BodyDesc& desc) {
 }
 
 void World::step(float dt) {
-    for (auto& body : impl_->bodies) integrateVelocity(body, impl_->gravity, dt);
+    for (auto& body : impl_->bodies) {
+        integrateVelocity(body, impl_->gravity, dt);
+    }
+
     impl_->contacts.clear();
     auto& bodies = impl_->bodies;
 
@@ -58,24 +62,33 @@ void World::step(float dt) {
         for (std::size_t j = i + 1; j < bodies.size(); ++j) {
             if (bodies[i].isStatic() && bodies[j].isStatic()) continue;
 
-            if (auto contact = collide(BodyId{static_cast<std::uint32_t>(i), impl_->generations[i]}, bodies[i],
-                                            BodyId{static_cast<std::uint32_t>(j), impl_->generations[j]}, bodies[j])) {
+            if (auto contact = collide(
+                    BodyId{static_cast<std::uint32_t>(i), impl_->generations[i]}, bodies[i],
+                    BodyId{static_cast<std::uint32_t>(j), impl_->generations[j]}, bodies[j])) {
                 impl_->contacts.push_back(*contact);
             }
         }
     }
 
     for (auto& contact : impl_->contacts) {
-        solveVelocity(contact, bodies[contact.a.index], bodies[contact.b.index]);
+        prepareContact(contact, bodies[contact.a.index], bodies[contact.b.index]);
+    }
+
+    for (int iter = 0; iter < core::Defaults::solverIters; ++iter) {
+        for (auto& contact : impl_->contacts) {
+            solveVelocity(contact, bodies[contact.a.index], bodies[contact.b.index]);
+        }
     }
 
     for (auto& contact : impl_->contacts) {
         correctPosition(contact, bodies[contact.a.index], bodies[contact.b.index]);
     }
 
-    for (auto& body : impl_->bodies) integratePosition(body, dt);
-
+    for (auto& body : impl_->bodies) {
+        integratePosition(body, dt);
+    }
 }
+
 
 std::optional<BodySnapshot> World::state(BodyId id) const {
     if (!impl_->valid(id)) return std::nullopt;

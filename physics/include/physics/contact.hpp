@@ -19,6 +19,7 @@ struct Contact {
 
     float normalImpulse{0.0f};
     float tangentImpulse{0.0f};
+    float restitutionVel{0.0f};
 };
 
 [[nodiscard]] inline std::optional<Contact>

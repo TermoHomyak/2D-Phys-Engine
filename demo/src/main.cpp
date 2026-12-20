@@ -7,8 +7,8 @@
 
 namespace {
 
-constexpr int   kScreenW        = 1280;
-constexpr int   kScreenH        = 720;
+constexpr int   kScreenW        = 1600;
+constexpr int   kScreenH        = 1000;
 constexpr float kPixelsPerMeter = 64.0f;
 constexpr float kGroundPx       = 60.0f;
 constexpr float kFixedDt        = 1.0f / 120.0f;
@@ -49,11 +49,12 @@ int main() {
 
     std::vector<physics::BodyId> ids;
 
-    physics::BodyDesc floorDesc{};
-    floorDesc.position = {5.0f, -0.2f};
-    floorDesc.mass     = 0.0f;                     // статическое тело
-    floorDesc.shape    = physics::Box{{10.0f, 0.2f}};
-    ids.push_back(world.addBody(floorDesc));
+    physics::BodyDesc iceFloor{};
+    iceFloor.position = {5.0f, -0.2f};
+    iceFloor.mass     = 0.0f;                     // статическое тело
+    iceFloor.shape    = physics::Box{{10.0f, 0.2f}};
+    iceFloor.friction = 0.01f;
+    ids.push_back(world.addBody(iceFloor));
 
     physics::BodyDesc rightWall{};
     rightWall.position = {15.0f, 0.0f};
@@ -68,13 +69,19 @@ int main() {
     ball1.velocity = {2.0f, 6.0f};
     ids.push_back(world.addBody(ball1));
 
-    physics::BodyDesc ball2{};
-    ball2.position = {7.0f, 5.0f};
-    ball2.mass = 1.0f;
-    ball2.shape = physics::Circle{0.5f};
-    ball2.velocity = {0.0f, 5.0f};
-    ids.push_back(world.addBody(ball2));
+    physics::BodyDesc jumpyBall{};
+    jumpyBall.position = {8.0f, 5.0f};
+    jumpyBall.mass = 1.0f;
+    jumpyBall.shape = physics::Circle{0.5f};
+    jumpyBall.velocity = {5.0f, 0.0f};
+    jumpyBall.restitution = 0.8f;
+    ids.push_back(world.addBody(jumpyBall));
 
+    physics::BodyDesc box{};
+    box.position = {8.0f, 6.0f};
+    box.mass = 0.5f;
+    box.shape = physics::Box{{0.2f, 0.2f}};
+    ids.push_back(world.addBody(box));
 
 
     // for (int i = 0; i < 8; ++i) {
