@@ -4,6 +4,7 @@
 #include <physics/world.hpp>
 
 #include <vector>
+#include <format>
 
 namespace {
 
@@ -42,10 +43,11 @@ void drawBody(const physics::World& world, physics::BodyId id) {
 } // namespace
 
 int main() {
+    using ActiveConfig = core::Defaults;
     InitWindow(kScreenW, kScreenH, "Termo Physics");
     SetTargetFPS(60);
 
-    auto world = physics::World::fromConfig<core::FastConfig>();
+    auto world = physics::World::fromConfig<ActiveConfig>();
 
     std::vector<physics::BodyId> ids;
 
@@ -122,13 +124,9 @@ int main() {
             DrawLineEx(p, tip, 3.0f, GREEN);
         }
 
-        DrawText(TextFormat("bodies: %d  contacts: %d",
-                            int(world.bodyCount()), int(world.contacts().size())),
+        DrawText(std::format("{}\nbodies={}  contacts={}  total kinetic en={:.2f}",
+                 core::formatConfig<ActiveConfig>(), int(world.bodyCount()), int(world.contacts().size()), float(world.totalKineticEnergy())).c_str(),
                 20, 20, 24, RAYWHITE);
-        DrawText(TextFormat("Total kinetic energy: %.2f",
-                            float(world.totalKineticEnergy())),
-                20, 50, 24, RAYWHITE);
-
         EndDrawing();
 
 

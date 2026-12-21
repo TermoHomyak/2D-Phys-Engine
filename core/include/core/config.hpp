@@ -2,6 +2,9 @@
 
 #include <concepts>
 #include <string_view>
+#include <tuple>
+#include <format>
+#include <string>
 
 namespace core {
 
@@ -40,13 +43,26 @@ concept PhysicsConfig = requires {
 
 template<PhysicsConfig Cfg>
 consteval bool isValidConfig() noexcept{
-    return
-    Cfg::solverIters > 0 &&
-    Cfg::gravity >= 0.0f &&
-    Cfg::defaultFriction >= 0.0f &&
-    Cfg::slop >= 0.0f &&
-    Cfg::positionPercent > 0.0f && Cfg::positionPercent <= 1.0f;
+    return Cfg::solverIters > 0 &&
+           Cfg::gravity >= 0.0f &&
+           Cfg::defaultFriction >= 0.0f &&
+           Cfg::slop >= 0.0f &&
+           Cfg::positionPercent > 0.0f && Cfg::positionPercent <= 1.0f;
 
+}
+
+inline constexpr std::tuple<Defaults, FastConfig, AccurateConfig> kConfigs{};
+
+template<class Func>
+constexpr void forEachConfig(Func&& fn){
+    std::apply([&](auto... configs){
+        (fn(configs), ...);
+    }, kConfigs);
+}
+
+template<PhysicsConfig Cfg>
+[[nodiscard]] inline std::string formatConfig(){
+    return std::format("{} | iters={} | g={:.2f}, mu={:.2f}", Cfg::name, Cfg::solverIters, Cfg::gravity, Cfg::defaultFriction);
 }
 
 static_assert(Defaults::solverIters > 0, "solver does not work without iterations");
