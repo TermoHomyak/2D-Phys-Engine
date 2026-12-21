@@ -4,6 +4,7 @@
 #include <vector>
 #include "physics/solver.hpp"
 #include "core/config.hpp"
+#include "core/math.hpp"
 
 namespace physics {
 
@@ -112,5 +113,12 @@ std::span<const Contact> World::contacts() const noexcept {
     return impl_->contacts;
 }
 
-
+float World::totalKineticEnergy() const noexcept{
+    float total = 0.0f;
+    for (const auto& body : impl_ -> bodies){
+        total += core::kineticEnergy(body.invMass, body.velocity,
+                                                  body.invInertia, body.angularVelocity);
+    }
+    return total;
+}
 } // namespace physics

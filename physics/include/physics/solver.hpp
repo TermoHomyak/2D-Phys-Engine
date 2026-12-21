@@ -4,6 +4,7 @@
 #include "core/vec2.hpp"
 #include "physics/body.hpp"
 #include "physics/contact.hpp"
+#include "core/math.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -35,7 +36,7 @@ inline void solveVelocity(Contact& contact, RigidBody& a, RigidBody& b) noexcept
     const float vt = core::dot(rv, tangent);
     const float djt = -vt / invSum;
 
-    const float mu = std::sqrt(a.friction * b.friction);
+    const float mu = core::combineFriction(a.friction, b.friction);
     const float maxFriction = mu * contact.normalImpulse;
 
     const float oldTangent = contact.tangentImpulse;

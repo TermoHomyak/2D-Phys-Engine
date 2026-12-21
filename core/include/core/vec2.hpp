@@ -38,10 +38,10 @@ namespace core {
     [[nodiscard]] constexpr float cross(Vec2 a, Vec2 b) noexcept { return a.x * b.y - a.y * b.x; }
     [[nodiscard]] constexpr Vec2 operator*(float s, Vec2 v) noexcept { return {v.x * s, v.y * s}; }
 
+
     
     static_assert(std::is_trivially_copyable_v<Vec2>);
     static_assert(Vec2{1.0f, 2.0f}.perp() == Vec2{-2.0f, 1.0f});
     static_assert(2.0f * Vec2{1.0f, 2.0f} == Vec2{2.0f, 4.0f});
-
 
 }

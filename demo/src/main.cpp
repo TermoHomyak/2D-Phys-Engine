@@ -125,6 +125,9 @@ int main() {
         DrawText(TextFormat("bodies: %d  contacts: %d",
                             int(world.bodyCount()), int(world.contacts().size())),
                 20, 20, 24, RAYWHITE);
+        DrawText(TextFormat("Total kinetic energy: %.2f",
+                            float(world.totalKineticEnergy())),
+                20, 50, 24, RAYWHITE);
 
         EndDrawing();
 

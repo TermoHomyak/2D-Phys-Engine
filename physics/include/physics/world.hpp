@@ -43,11 +43,11 @@ namespace physics{
         [[nodiscard]] const Shape* shape(BodyId id) const;
         [[nodiscard]] std::size_t  bodyCount() const noexcept;
         [[nodiscard]] std::span<const Contact> contacts() const noexcept;
+        [[nodiscard]] float totalKineticEnergy() const noexcept;
 
         template<core::PhysicsConfig Config>
         [[nodiscard]] static World fromConfig(){
-            static_assert(Config::solverIters > 0);
-            static_assert(Config::defaultFriction >= 0.0f);
+            static_assert(core::isValidConfig<Config>(), "Invalid physics config");
 
             return World({0.0f, -Config::gravity}, Config::solverIters, Config::defaultFriction);
         }
