@@ -34,14 +34,36 @@ namespace core {
         [[nodiscard]] constexpr Vec2 perp() const noexcept { return {-y, x};}
     };
 
+    struct Rot2
+    {
+        float c {1.0f};
+        float s {0.0f};
+
+        constexpr Rot2() noexcept = default;
+        explicit Rot2(float angle) noexcept : c{std::cos(angle)}, s{std::sin(angle)} {}
+
+        [[nodiscard]] constexpr Vec2 rotate(Vec2 v) const noexcept {
+            return {c * v.x - s * v.y, s * v.x + c * v.y};
+        }
+
+        [[nodiscard]] constexpr Vec2 unrotate(Vec2 v) const noexcept {
+            return {c * v.x + s * v.y, -s * v.x + c * v.y};
+        }
+    };
+    
+
     [[nodiscard]] constexpr float dot(Vec2 a, Vec2 b) noexcept { return a.x * b.x + a.y * b.y; }
     [[nodiscard]] constexpr float cross(Vec2 a, Vec2 b) noexcept { return a.x * b.y - a.y * b.x; }
     [[nodiscard]] constexpr Vec2 operator*(float s, Vec2 v) noexcept { return {v.x * s, v.y * s}; }
+    [[nodiscard]] constexpr Vec2 cross(float s, Vec2 v) noexcept { return {-s * v.y, s * v.x}; }
 
 
     
     static_assert(std::is_trivially_copyable_v<Vec2>);
     static_assert(Vec2{1.0f, 2.0f}.perp() == Vec2{-2.0f, 1.0f});
     static_assert(2.0f * Vec2{1.0f, 2.0f} == Vec2{2.0f, 4.0f});
+
+    static_assert(std::is_trivially_copyable_v<Rot2>);
+    static_assert(Rot2{}.rotate({1.0f, 2.0f}) == Vec2{1.0f, 2.0f});
 
 }

@@ -38,6 +38,10 @@ void drawBody(const physics::World& world, physics::BodyId id) {
 
     if (const auto* circle = std::get_if<physics::Circle>(shape)) {
         DrawCircleV(center, circle->radius * kPixelsPerMeter, SKYBLUE);
+        core::Vec2 rimWorld = snapshot->position + core::Rot2{snapshot->angle}.rotate({circle->radius, 0.0f});
+
+        Vector2 rim = toScreen(rimWorld);
+        DrawLineEx(center, rim, 2.0f, BLACK);
     } else if (const auto* box = std::get_if<physics::Box>(shape)) {
         const float w = box->halfExtents.x * 2.0f * kPixelsPerMeter;
         const float h = box->halfExtents.y * 2.0f * kPixelsPerMeter;
@@ -70,7 +74,7 @@ bool containsPoint(const physics::BodySnapshot& snap, const physics::Shape& shap
 enum class SpawnKind { Circle, Box };
 
 int main() {
-    using ActiveConfig = core::Defaults;
+    using ActiveConfig = core::AccurateConfig;
     InitWindow(kScreenW, kScreenH, "Termo Physics");
     SetTargetFPS(60);
 
@@ -82,7 +86,7 @@ int main() {
     iceFloor.position = {5.0f, -0.2f};
     iceFloor.mass     = 0.0f;                     // статическое тело
     iceFloor.shape    = physics::Box{{10.0f, 0.2f}};
-    iceFloor.friction = 0.01f;
+    iceFloor.friction = 0.6f;
     ids.push_back(world.addBody(iceFloor));
 
     physics::BodyDesc rightWall{};
@@ -142,7 +146,6 @@ int main() {
                 desc.restitution = 0.6f;
             } else if (spawnKind == SpawnKind::Box){
                 desc.shape = physics::Box{{0.5f, 0.5f}};
-                desc.mass = 10.0f;
             }
 
             const auto id = world.addBody(desc);
