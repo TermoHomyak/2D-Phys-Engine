@@ -37,6 +37,7 @@ namespace physics{
         World& operator=(World&&) noexcept;
 
         BodyId addBody(const BodyDesc& desc);
+        bool removeBody(BodyId id);
         void   step(float dt);
 
         [[nodiscard]] std::optional<BodySnapshot> state(BodyId id) const;
